@@ -205,12 +205,14 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await update($, phase, () => 'idle')
     await update($, last, () => null)
-    await $.command.register({
-      name: 'prompt-master',
-      aliases: ['pm'],
-      description: 'Rewrite your rough prompt into a better one (British English / português europeu)',
-      argumentHint: '[rough prompt]',
-    })
+    // Two commands, not an alias: the iPad and phone apps list no aliases.
+    for (const name of ['pm', 'prompt-master']) {
+      await $.command.register({
+        name,
+        description: 'Rewrite your rough prompt into a better one (British English / português europeu)',
+        argumentHint: '[rough prompt]',
+      })
+    }
     return next(e)
   })
 
@@ -279,7 +281,7 @@ export const register: Register = on => {
 
   // `/pm` rewrites the draft; `/pm <text>` rewrites that text. The output shows
   // the improved prompt too, for apps whose prompt box a mod cannot fill.
-  on('command.run', { command: 'prompt-master' }, async ($, e) => {
+  on('command.run', { command: ['pm', 'prompt-master'] }, async ($, e) => {
     const rough = e.args.trim()
     if (!rough) {
       void run($)

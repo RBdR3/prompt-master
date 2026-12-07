@@ -56,7 +56,7 @@ test('a fork answering NONE adds no context', async ($, on) => {
   })
   on('prompt.fill', (_, e) => ({ isFilled: true, text: e.text, cursor: e.text.length }))
 
-  await $.command.run({ command: 'prompt-master', args: 'hi' })
+  await $.command.run({ command: 'pm', args: 'hi' })
 
   expect(prompt).not.toContain('conversation_context')
 })
