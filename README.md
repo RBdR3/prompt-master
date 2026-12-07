@@ -28,4 +28,11 @@ claude plugin install prompt-master --marketplace RBdR3/prompt-master
 
 In the desktop app: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `RBdR3/prompt-master`, then **Add plugin**.
 
-This repository is private, so your computer needs a git credential for github.com (an SSH key, or `gh auth login` then `gh auth setup-git`).
+### Cloud sessions (iPad, phone, claude.ai/code)
+
+Each cloud session starts in a fresh container. To load Prompt Master in every one, add these lines to your cloud environment's setup script:
+
+```
+claude plugin marketplace add RBdR3/prompt-master || true
+claude plugin install prompt-master@prompt-master --scope user || true
+```
