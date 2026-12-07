@@ -8,7 +8,7 @@ Turns a rough prompt into a clear, well-structured one before you send it, the w
 - **Uses your conversation:** when a session already has a conversation, the rewrite reads it, so "fix that bug" becomes a prompt that names the actual bug and file.
 - **Languages:** always British English or European Portuguese (pt-PT). A Portuguese prompt, Brazilian included, comes back in European Portuguese. Anything else comes back in British English.
 
-The rewrite keeps your intent, details, code and links. It adds a clear goal, the context, specific requirements, what a good result looks like, and fixes typos. It never invents facts: where something essential is missing, it asks the assistant to ask you first.
+The rewrite keeps your intent, details, code and links. A dedicated prompt-engineering brief thinks first, then works out the task type (code, writing, how-to, explanation, research, decision, creative, data) and adds what a great answer of that type needs: a clear goal, context, specific requirements, the output format, and how to tell it is done. It sizes the prompt to the task, so a quick question stays short. It never invents facts or adds requests you did not make, and only asks the assistant to check with you first when the answer would otherwise be wrong.
 
 ## Install
 

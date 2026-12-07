@@ -27,19 +27,36 @@ test('/pm rewrites the text, fills the box and shows the review bar', async ($, 
   await ui.unmount()
 })
 
-test('the fork with the conversation is used when there is one', async ($, on) => {
+test('conversation facts reach the rewrite, which runs with thinking', async ($, on) => {
   on('ui.status', () => ({ value: undefined }))
-  let completed = 0
-  on('model.fork', () => ({ value: { ...ANSWER, text: '<prompt>Fix the login bug in auth.ts.</prompt>' } }))
-  on('model.complete', () => {
-    completed += 1
-    return { value: { ...ANSWER, text: '<prompt>x</prompt>' } }
+  const asked: { prompt: string; thinking?: boolean }[] = []
+  on('model.fork', () => ({ value: { ...ANSWER, text: '- "that bug": login fails on Safari in auth.ts' } }))
+  on('model.complete', (_, e) => {
+    asked.push({ prompt: String(e.prompt), thinking: e.thinking })
+    return { value: { ...ANSWER, text: '<prompt>Fix the Safari login bug in `auth.ts`.</prompt>' } }
   })
   on('prompt.fill', () => ({ isFilled: false, refusal: 'no_composer', text: '', cursor: 0 }))
 
   const out = await $.command.run({ command: 'prompt-master', args: 'fix that bug' })
 
-  expect(completed).toBe(0)
-  expect(out.text).toContain('Fix the login bug in auth.ts.')
+  expect(asked[0]?.prompt).toContain('login fails on Safari in auth.ts')
+  expect(asked[0]?.prompt).toContain('fix that bug')
+  expect(asked[0]?.thinking).toBe(true)
+  expect(out.text).toContain('Fix the Safari login bug in `auth.ts`.')
   expect(out.text).toContain('press Send')
+})
+
+test('a fork answering NONE adds no context', async ($, on) => {
+  on('ui.status', () => ({ value: undefined }))
+  let prompt = ''
+  on('model.fork', () => ({ value: { ...ANSWER, text: 'NONE' } }))
+  on('model.complete', (_, e) => {
+    prompt = String(e.prompt)
+    return { value: { ...ANSWER, text: '<prompt>Hi.</prompt>' } }
+  })
+  on('prompt.fill', (_, e) => ({ isFilled: true, text: e.text, cursor: e.text.length }))
+
+  await $.command.run({ command: 'prompt-master', args: 'hi' })
+
+  expect(prompt).not.toContain('conversation_context')
 })
